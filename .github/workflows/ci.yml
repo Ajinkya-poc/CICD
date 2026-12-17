@@ -32,16 +32,20 @@ jobs:
             - name: Test
               run: pytest || [ $? -eq 5 ]
 
-    jobs: 
+    dotnet: 
         name: .NET - build & test
+        needs: detect
+        if: needs.detect.outputs.dotnet == 'true'
         runs-on: ubuntu-latest
         steps:
+            - uses: actions/checkout@v4
             - uses: actions/setup-dotnet@v4
               with: 
                 dotnet-version: "8.0.x"
             - run: dotnet restore
             - run: dotnet build --configuration Release --no-restore
-            - run: dotnet test --configuration Release -- no-build --output ./publish
+            - run: dotnet test --configuration Release --no-build 
+            - run: dotnet publish --configuration Release --no-build--output ./publish
             
             - uses: actions/upload-artifact@v4
               with:
@@ -51,11 +55,11 @@ jobs:
     detect: 
         runs-on: ubuntu-latest
         outputs:
-            python: ${{ steps.python.outputs.result }}
-            dotnet: ${{ steps.dotnet.outputs.result }}
+            python: ${{ steps.check.outputs.python }}
+            dotnet: ${{ steps.check.outputs.dotnet }}
         steps:
             - uses: actions/checkout@v4
             - id: check
               run: |
-                    if git ls-files '.py'| grep -q .; then echo "pthon=true" >> "$GITHUB_OUTPUT"; else echo "python=false" >> "$GITHUB_OUTPUT"; fi
+                    if git ls-files '*.py'| grep -q .; then echo "python=true" >> "$GITHUB_OUTPUT"; else echo "python=false" >> "$GITHUB_OUTPUT"; fi
                     if git ls-files '*.sln' '*.csproj'| grep -q .; then echo "dotnet=true" >> "$GITHUB_OUTPUT"; else echo "dotnet=false" >> "$GITHUB_OUTPUT"; fi
