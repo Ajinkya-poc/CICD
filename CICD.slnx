@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/HelloWorld/">
+    <Project Path="src/HelloWorld/helloWorld.csproj" />
+  </Folder>
+</Solution>
